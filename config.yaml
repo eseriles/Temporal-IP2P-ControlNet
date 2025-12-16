@@ -1,0 +1,51 @@
+# config.yaml
+
+# ================= Project Settings =================
+project_name: "IP2P_ControlNet_Video_Edit"
+task_name: "drop_object"    # Options: move_object, drop_object, cover_object
+output_dir: "./experiments" # Root directory for saving experiments
+device: "cuda"
+seed: 42
+resolution: 128             # Image resolution (e.g., 128 or 256)
+
+# ================= Data Paths =================
+# Raw data paths (used by preprocess.py if needed)
+raw_video_dir: "D:/course/deeplearning/output_small"
+json_source_path: "selected_samples_train_test_small.json"
+
+# Processed Dataset Paths (used by Dataset Class)
+# Path to the folder containing 'metadata_train.csv' and image folders
+processed_data_root: "./processed_dataset_history_20_predict_21_limited_128"
+train_csv_name: "metadata_train.csv"
+test_csv_name: "metadata_test.csv"
+
+# ================= Model Settings =================
+# HuggingFace ID or local path to the base InstructPix2Pix model
+base_model_path: "AI-ModelScope/instruct-pix2pix"
+num_input_frames: 20        # Number of history frames
+gradient_checkpointing: true
+
+# ================= Training Parameters (Train) =================
+train:
+  batch_size: 8
+  num_workers: 4
+  epochs: 25
+  learning_rate: 1.0e-5
+  lr_warmup_steps: 500
+  checkpoint_interval: 5    # Save checkpoint every N epochs
+  max_train_samples: null   # Set a number (e.g., 100) for debugging; null for full dataset
+
+  # LoRA Configuration (for UNet)
+  lora_rank: 64
+  lora_alpha: 32
+  lora_target_modules: ["to_k", "to_q", "to_v", "to_out.0"]
+
+# ================= Inference Parameters (Test) =================
+test:
+  batch_size: 1
+  # The specific checkpoint folder to load for testing
+  checkpoint_folder: "checkpoint_epoch_25"
+  num_inference_steps: 20
+  guidance_scale: 7.5       # Text Classifier-Free Guidance (CFG) scale
+  controlnet_scale: 1.0     # ControlNet influence scale
+  save_visuals: true        # Whether to save comparison images
